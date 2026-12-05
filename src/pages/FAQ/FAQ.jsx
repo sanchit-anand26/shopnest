@@ -2,8 +2,10 @@ import { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import InfoPage from "../../components/InfoPage/InfoPage.jsx";
 import { faqs } from "../../data/policies.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function FAQ() {
+  useDocumentTitle("FAQ");
   const [open, setOpen] = useState(0);
 
   return (
