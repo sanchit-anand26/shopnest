@@ -12,11 +12,13 @@ import { checkPincode } from "../../utils/pincode.js";
 import { apiEnabled } from "../../api/client.js";
 import { stockOf } from "../../utils/stock.js";
 import { formatPrice } from "../../utils/format.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const steps = ["Address", "Delivery", "Payment", "Review"];
 const payments = ["Cash on Delivery", "UPI", "Card"];
 
 export default function Checkout() {
+  useDocumentTitle("Checkout");
   const { items, coupon, subtotal, discount, shipping, clearCart } = useCart();
   const { user } = useAuth();
   const { placeOrder, pay } = useOrders();
