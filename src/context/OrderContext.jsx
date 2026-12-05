@@ -6,7 +6,7 @@ const OrderContext = createContext(null);
 export function OrderProvider({ children }) {
   const [orders, setOrders] = useLocalStorage("shopnest_orders", []);
 
-  const placeOrder = ({ userEmail, items, total, coupon = null, discount = 0, address, payment }) => {
+  const placeOrder = ({ userEmail, items, total, coupon = null, discount = 0, address, payment, delivery = null }) => {
     const order = {
       id: "SN" + Date.now().toString().slice(-8),
       userEmail,
@@ -16,6 +16,7 @@ export function OrderProvider({ children }) {
       discount,
       address,
       payment,
+      delivery,
       status: "Placed",
       date: new Date().toISOString(),
     };
