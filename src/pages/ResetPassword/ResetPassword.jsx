@@ -5,11 +5,13 @@ import { authApi } from "../../api/services.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
 import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const input = "w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500";
 
 // Landing page for the link in the reset email: /reset-password?token=...&email=...
 export default function ResetPassword() {
+  useDocumentTitle("Choose a new password");
   const [params] = useSearchParams();
   const token = params.get("token") || "";
   const email = params.get("email") || "";
