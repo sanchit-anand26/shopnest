@@ -2,11 +2,15 @@ import { Link, useLocation } from "react-router-dom";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import OrderTimeline from "../../components/OrderTimeline/OrderTimeline.jsx";
 import { formatPrice } from "../../utils/format.js";
 
 export const statusColor = {
   Placed: "bg-blue-100 text-blue-700",
+  Confirmed: "bg-sky-100 text-sky-700",
+  Packed: "bg-violet-100 text-violet-700",
   Shipped: "bg-amber-100 text-amber-700",
+  "Out for Delivery": "bg-orange-100 text-orange-700",
   Delivered: "bg-emerald-100 text-emerald-700",
   Cancelled: "bg-rose-100 text-rose-700",
 };
@@ -41,6 +45,12 @@ export default function Orders() {
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor[o.status]}`}>{o.status}</span>
               </div>
+              <OrderTimeline status={o.status} />
+              {o.delivery && o.status !== "Delivered" && o.status !== "Cancelled" && (
+                <p className="mt-3 text-sm text-slate-600">
+                  {o.delivery.label}: arrives <b>{o.delivery.estimate}</b>
+                </p>
+              )}
               <ul className="mt-3 space-y-1 text-sm">
                 {o.items.map((i) => (
                   <li key={i.id}>{i.emoji} {i.name} × {i.qty} — {formatPrice(i.price * i.qty)}</li>
@@ -48,7 +58,7 @@ export default function Orders() {
               </ul>
               <div className="mt-3 flex items-center justify-between border-t pt-3">
                 <span className="font-bold">{formatPrice(o.total)}</span>
-                {o.status === "Placed" && (
+                {["Placed", "Confirmed"].includes(o.status) && (
                   <button onClick={() => { updateStatus(o.id, "Cancelled"); restockItems(o.items); }} className="text-sm text-rose-500 hover:underline">
                     Cancel order
                   </button>
