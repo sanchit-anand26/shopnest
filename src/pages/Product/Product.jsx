@@ -8,9 +8,9 @@ import ProductCard from "../../components/ProductCard/ProductCard.jsx";
 import Badges from "../../components/Badges/Badges.jsx";
 import Breadcrumb from "../../components/Breadcrumb/Breadcrumb.jsx";
 import ZoomImage from "../../components/ZoomImage/ZoomImage.jsx";
+import ReviewSection from "../../components/ReviewSection/ReviewSection.jsx";
 import RecentlyViewed from "../../components/RecentlyViewed/RecentlyViewed.jsx";
 import useRecentlyViewed from "../../hooks/useRecentlyViewed.js";
-import { sampleReviews } from "../../data/products.js";
 import { discountPercent, formatPrice } from "../../utils/format.js";
 import { stockLabel, stockOf } from "../../utils/stock.js";
 
@@ -110,20 +110,7 @@ export default function Product() {
         </div>
       </div>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-2xl font-bold">Customer reviews</h2>
-        <div className="space-y-3">
-          {sampleReviews.map((r) => (
-            <div key={r.name} className="rounded-2xl border border-slate-200 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">{r.name}</span>
-                <span className="text-amber-500">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
-              </div>
-              <p className="mt-1 text-sm text-slate-600">{r.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ReviewSection product={product} />
 
       {related.length > 0 && (
         <section className="mt-12">
