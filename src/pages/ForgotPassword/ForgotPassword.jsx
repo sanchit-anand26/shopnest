@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
+import { apiEnabled } from "../../api/client.js";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
 import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
 
@@ -41,7 +42,11 @@ export default function ForgotPassword() {
   return (
     <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8">
       <h1 className="text-2xl font-bold">Reset your password</h1>
-      {step === 1 ? (
+      {apiEnabled ? (
+        <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-700">
+          Password reset by email is not available yet. Please contact support to reset your password.
+        </p>
+      ) : step === 1 ? (
         <form onSubmit={sendCode} className="mt-6 space-y-4">
           <p className="text-sm text-slate-500">Enter your account email and we will send a reset code.</p>
           <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
