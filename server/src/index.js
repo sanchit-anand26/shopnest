@@ -10,6 +10,12 @@ server.listen(config.port, () => {
   if (config.production && config.corsOrigins.every((o) => o.includes("localhost"))) console.warn("CORS_ORIGINS only lists localhost: set it to your deployed frontend URL.");
 });
 
+process.on("unhandledRejection", (e) => console.error("Unhandled rejection", e));
+process.on("uncaughtException", (e) => {
+  console.error("Uncaught exception", e);
+  process.exit(1); // let the host restart a clean process
+});
+
 // Hosts send SIGTERM on deploy/restart: stop accepting requests and exit cleanly.
 // Data is written synchronously after every change, so nothing is lost.
 for (const signal of ["SIGTERM", "SIGINT"]) {
