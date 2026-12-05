@@ -2,6 +2,7 @@ import { HttpError } from "../lib/http.js";
 import { rateLimit } from "../lib/rateLimit.js";
 import { razorpayEnabled, razorpayRequest, verifyPaymentSignature, verifyWebhookSignature } from "../lib/razorpay.js";
 import { addEvent, expirePendingPayments } from "../lib/orderState.js";
+import { notifyOrder } from "../lib/notify.js";
 import { requireAuth } from "./auth.js";
 
 const markPaid = (ctx, order, paymentId) => {
@@ -11,6 +12,7 @@ const markPaid = (ctx, order, paymentId) => {
   order.paidAt = new Date().toISOString();
   addEvent(order, order.status, "Payment received");
   ctx.db.save();
+  notifyOrder(ctx, "orderPlaced", order);
 };
 
 // Refunds a paid order in full. Never throws: a failed refund is recorded so staff can retry by hand.
@@ -20,6 +22,7 @@ export async function refundIfPaid(ctx, order) {
     const r = await razorpayRequest(ctx, "POST", `/payments/${encodeURIComponent(order.razorpayPaymentId)}/refund`, { notes: { order: order.id } });
     order.refund = { id: r.id, status: "Initiated", date: new Date().toISOString() };
     order.paymentStatus = "Refunded";
+    notifyOrder(ctx, "refundInitiated", order);
   } catch {
     order.refund = { status: "Failed", date: new Date().toISOString() };
   }
