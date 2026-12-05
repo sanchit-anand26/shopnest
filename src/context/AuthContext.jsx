@@ -36,7 +36,13 @@ export function AuthProvider({ children }) {
   };
 
   const value = useMemo(
-    () => ({ user, isAdmin: user?.role === "admin", signup, login, logout, updateProfile }),
+    () => ({
+      user,
+      isAdmin: user?.role === "admin",
+      // Public customer info only: never expose passwords.
+      users: users.map(({ name, email, role }) => ({ name, email, role })),
+      signup, login, logout, updateProfile,
+    }),
     [user, users]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
