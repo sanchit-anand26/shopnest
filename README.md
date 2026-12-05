@@ -9,6 +9,7 @@ A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, R
 - Shop page: search with suggestions and recent searches, category / price / rating / brand / in-stock filters, sorting, grid and list view, pagination, removable filter chips
 - Product page: image zoom, badges, stock status, quantity selector, reviews and ratings, related and recently viewed products
 - Quick view, product compare (up to 3), wishlist with "move to cart"
+- Shopping assistant chat: finds products by budget or category, tracks orders, explains coupons, delivery and returns (rule-based, works offline)
 - Dark mode, mobile menu drawer, back-to-top button
 
 **Cart and checkout**
