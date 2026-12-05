@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import AddressBook from "../../components/AddressBook/AddressBook.jsx";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useWishlist } from "../../context/WishlistContext.jsx";
 
@@ -50,6 +51,8 @@ export default function Profile() {
           {saved ? "Saved ✓" : "Save changes"}
         </button>
       </form>
+
+      <AddressBook />
 
       <div className="flex gap-3">
         {isAdmin && (
