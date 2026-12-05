@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { FiTag, FiX } from "react-icons/fi";
-import { coupons } from "../../data/coupons.js";
+import { useCoupons } from "../../context/CouponContext.jsx";
 
 export default function CouponBox({ subtotal, coupon, applyCoupon, removeCoupon }) {
+  const { available: coupons } = useCoupons();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
 
