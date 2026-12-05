@@ -1,17 +1,30 @@
 # ShopNest 🛍️
 
-A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, React Router and the Context API**.
+A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, React Router and the Context API**. All data lives in the browser (localStorage), so it runs with no backend.
 
 ## Features
-- Home with hero, category cards and featured products
-- Shop page with search, category, price and rating filters, sorting, grid/list view and pagination
-- Removable active-filter chips with a clear-all button
-- Product details: quantity selector, add to cart, buy now, reviews, related products
-- Cart with quantity controls and live totals (persisted in localStorage)
-- Wishlist with navbar counter
-- Signup / login with protected routes (demo auth, localStorage)
-- Checkout with address validation, order history and cancellation
-- Profile editing and an admin dashboard (add/delete products, update order status)
+
+**Shopping**
+- Home with hero, category cards, trending, best sellers and new arrivals
+- Shop page: search with suggestions and recent searches, category / price / rating / brand / in-stock filters, sorting, grid and list view, pagination, removable filter chips
+- Product page: image zoom, badges, stock status, quantity selector, reviews and ratings, related and recently viewed products
+- Quick view, product compare (up to 3), wishlist with "move to cart"
+- Dark mode, mobile menu drawer, back-to-top button
+
+**Cart and checkout**
+- Cart with stock-aware quantities, free-shipping progress bar, coupons and save for later
+- Four-step checkout: address book, delivery (standard / express), payment, review
+- Orders with status timeline, cancellation, return requests (7 days) and invoice download
+
+**Accounts**
+- Signup / login with password strength meter, forgot-password flow, protected routes
+- Profile editing and saved addresses
+
+**Admin dashboard** (`admin@shopnest.com` / `admin123`)
+- Overview with 7-day sales chart and best sellers
+- Add, edit and delete products with stock
+- Order status updates (stock stays in sync), return approvals, CSV export
+- Customers list and coupon management (create, disable, expiry)
 
 ## Run locally
 ```bash
@@ -19,8 +32,21 @@ npm install
 npm run dev
 ```
 
-Demo admin login: `admin@shopnest.com` / `admin123`
+## Tests
+```bash
+npm test
+```
+Unit tests (Vitest) cover pricing, coupons, stock, search, analytics, CSV, returns, invoices and delivery helpers.
 
-> Auth and data are stored in the browser for demo purposes. Swap the contexts for a real API when you add a backend.
+## Project structure
+```
+src/
+  components/   reusable UI (ProductCard, Navbar, MobileMenu, ...)
+  context/      state providers (Auth, Product, Cart, Order, Coupon, ...)
+  hooks/        useLocalStorage, useDebounce, ...
+  pages/        route screens (Home, Shop, Cart, Checkout, Admin, ...)
+  utils/        pure helpers, easy to unit test
+  tests/        Vitest specs
+```
 
-- Updates 17 to 21 synced (search suggestions, recent searches, stock limits, free delivery bar, and coupons).
+> Auth, orders and the forgot-password code are demo-only and stored in the browser. Replace the contexts with a real API (and server-side auth) before using this with real customers.
