@@ -6,7 +6,7 @@ A small, **zero-dependency** Node.js (18+) server: no `npm install` needed.
 cd server
 cp .env.example .env     # optional in development
 npm start                # http://localhost:4000
-npm test                 # node:test, 47 tests
+npm test                 # node:test, 57 tests
 ```
 
 Dev admin: `admin@shopnest.com` / `admin123` (override with `ADMIN_PASSWORD`).
@@ -16,6 +16,7 @@ Data is stored in `server/data/db.json` (git-ignored), seeded from `server/seed/
 | Method | Path | Access |
 |---|---|---|
 | POST | `/api/auth/signup`, `/api/auth/login` | public, rate limited |
+| POST | `/api/auth/forgot`, `/api/auth/reset` | public, rate limited (emailed single-use link) |
 | GET | `/api/auth/me` | logged in |
 | GET | `/api/products`, `/api/products/:id` (`?category=`, `?q=`) | public |
 | POST / PUT / DELETE | `/api/products`, `/api/products/:id` | admin |
@@ -40,7 +41,7 @@ Send `Authorization: Bearer <token>`.
 - In production (`NODE_ENV=production`) `JWT_SECRET` (32+ characters) and `ADMIN_PASSWORD` (8+) are required, and the server refuses to start without them.
 - Behind a proxy (Render, Railway, Nginx) set `TRUST_PROXY=true` so rate limits use the real client IP.
 - Delivery rules (enforced on the server): PIN code must be serviceable, express is unavailable in remote zones, Cash on Delivery is limited to remote-free zones and orders up to ₹10,000. Zones come from PIN prefixes in `src/lib/pincode.js`: demo data, replace with your courier's serviceability API.
-- Not included yet: password reset emails, a database server. The JSON file store suits a demo or a single instance, not heavy traffic.
+- Not included yet: SMS, a database server. The JSON file store suits a demo or a single instance, not heavy traffic.
 
 ## Online payments (Razorpay)
 Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` (use **test** keys first). Without keys, UPI and Card stay demo-only.
@@ -49,3 +50,8 @@ Flow: the order is saved as `Pending` (stock reserved) -> the browser opens Razo
 
 In the Razorpay dashboard, add a webhook pointing at your deployed `/api/payments/razorpay/webhook` and paste the same secret into `RAZORPAY_WEBHOOK_SECRET`.
 Tests use a fake Razorpay (no network); real calls have not been exercised.
+
+## Email
+Customers get emails for: order placed (online orders after payment), shipped, out for delivery, delivered, cancelled, tracking added, refund started and return decisions. Password reset sends a single-use link that expires in 30 minutes; only its hash is stored, and resetting logs out older sessions.
+
+Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and `EMAIL_FROM`. Without them emails are printed to the server console (dev) and nothing is sent. A failing email provider never fails a customer's request. Resend's test sender (`onboarding@resend.dev`) only delivers to your own account email: verify a domain before going live. Tests use a fake provider; real sending has not been exercised.
