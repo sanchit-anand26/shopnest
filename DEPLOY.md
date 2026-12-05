@@ -9,6 +9,7 @@ Frontend on **Vercel**, API on **Render**. Do the API first, because the fronten
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: your real admin login (8+ characters, not `admin123`).
    - `CORS_ORIGINS`: your Vercel URL, e.g. `https://shopnest.vercel.app` (you can set it after step 2, then redeploy).
    - `RAZORPAY_*`: leave empty until you are ready for payments.
+   - `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `FRONTEND_URL`: for order and password-reset emails (optional).
    - `JWT_SECRET` is generated for you.
 4. Open `https://<your-api>.onrender.com/api/health`. You should see `{"ok":true}`.
 
@@ -35,6 +36,7 @@ Frontend on **Vercel**, API on **Render**. Do the API first, because the fronten
 - [ ] Customer sees the tracking history
 - [ ] Default `admin@shopnest.com / admin123` does **not** work on the live site
 - [ ] Browser console shows no CORS errors
+- [ ] "Forgot password" delivers an email and the link lets you set a new password
 
 ## Continuous integration
 `.github/workflows/ci.yml` runs the API tests, web tests and a production build on every push and pull request.
@@ -42,4 +44,4 @@ Frontend on **Vercel**, API on **Render**. Do the API first, because the fronten
 ## Known limits
 - Render's free plan sleeps after inactivity, so the first request can take about a minute.
 - Wishlist, cart, reviews and addresses are stored in each browser, not on the server.
-- No password-reset email, no email or SMS notifications yet.
+- Emails need a Resend account and a verified sending domain; there is no SMS yet.
