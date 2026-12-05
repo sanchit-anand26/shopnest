@@ -10,7 +10,7 @@ A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, R
 - Product page: image zoom, badges, stock status, quantity selector, reviews and ratings, related and recently viewed products
 - Quick view, product compare (up to 3), wishlist with "move to cart"
 - Shopping assistant chat: finds products by budget or category, tracks orders, explains coupons, delivery and returns (rule-based, works offline)
-- Dark mode, mobile menu drawer, back-to-top button
+- Dark mode, mobile menu drawer, back-to-top button, per-page browser tab titles, lazy-loaded pages for a lighter first load
 
 **Cart and checkout**
 - Cart with stock-aware quantities, free-shipping progress bar, coupons and save for later
