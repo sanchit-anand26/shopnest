@@ -28,6 +28,9 @@ export default function Login() {
         <PasswordInput required placeholder="Password" value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
           className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500" />
+        <div className="text-right text-sm">
+          <Link to="/forgot-password" className="font-medium text-indigo-600 hover:underline">Forgot password?</Link>
+        </div>
         {error && <p className="text-sm text-rose-500">{error}</p>}
         <button className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700">Log in</button>
       </form>
