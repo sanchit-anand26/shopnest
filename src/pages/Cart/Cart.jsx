@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useCart } from "../../context/CartContext.jsx";
 import FreeShippingBar from "../../components/FreeShippingBar/FreeShippingBar.jsx";
+import SavedForLater from "../../components/SavedForLater/SavedForLater.jsx";
+import { useSaved } from "../../context/SavedContext.jsx";
 import CouponBox from "../../components/CouponBox/CouponBox.jsx";
 import { formatPrice } from "../../utils/format.js";
 
@@ -11,14 +13,19 @@ export default function Cart() {
     maxFor, changeQty, removeFromCart, clearCart, applyCoupon, removeCoupon,
   } = useCart();
 
+  const { saveItem } = useSaved();
+
   if (items.length === 0) {
     return (
+      <div>
       <div className="py-20 text-center">
         <p className="text-6xl">🛒</p>
         <h2 className="mt-4 text-2xl font-bold">Your cart is empty</h2>
         <Link to="/shop" className="mt-4 inline-block rounded-full bg-indigo-600 px-6 py-2 font-semibold text-white">
           Start shopping
         </Link>
+      </div>
+      <SavedForLater />
       </div>
     );
   }
@@ -59,9 +66,14 @@ export default function Cart() {
             </div>
             <div className="text-right">
               <p className="font-bold">{formatPrice(i.price * i.qty)}</p>
-              <button onClick={() => removeFromCart(i.id)} className="mt-2 text-rose-500" aria-label="Remove">
-                <FiTrash2 />
-              </button>
+              <div className="mt-2 flex items-center justify-end gap-3">
+                <button onClick={() => { saveItem({ id: i.id, name: i.name, emoji: i.emoji, price: i.price, qty: i.qty }); removeFromCart(i.id); }} className="text-xs font-medium text-indigo-600 hover:underline">
+                  Save for later
+                </button>
+                <button onClick={() => removeFromCart(i.id)} className="text-rose-500" aria-label="Remove">
+                  <FiTrash2 />
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -82,6 +94,7 @@ export default function Cart() {
           Proceed to checkout
         </Link>
       </aside>
+      <SavedForLater />
     </div>
   );
 }
