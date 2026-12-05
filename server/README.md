@@ -6,7 +6,7 @@ A small, **zero-dependency** Node.js (18+) server: no `npm install` needed.
 cd server
 cp .env.example .env     # optional in development
 npm start                # http://localhost:4000
-npm test                 # node:test, 57 tests
+npm test                 # node:test, 59 tests
 ```
 
 Dev admin: `admin@shopnest.com` / `admin123` (override with `ADMIN_PASSWORD`).
@@ -39,6 +39,7 @@ Send `Authorization: Bearer <token>`.
 - Order prices, coupons, shipping and totals are always recomputed on the server; stock is checked and decremented atomically.
 - Rate limits on signup, login and order placement; 1 MB body limit; CORS allow-list; security headers; generic 500 errors.
 - In production (`NODE_ENV=production`) `JWT_SECRET` (32+ characters) and `ADMIN_PASSWORD` (8+) are required, and the server refuses to start without them.
+- In production the server sends `Strict-Transport-Security`, logs one line per request (method, path, status, time: no query string or headers; disable with `ACCESS_LOG=false`) and exits on uncaught errors so the host restarts it cleanly.
 - Behind a proxy (Render, Railway, Nginx) set `TRUST_PROXY=true` so rate limits use the real client IP.
 - Delivery rules (enforced on the server): PIN code must be serviceable, express is unavailable in remote zones, Cash on Delivery is limited to remote-free zones and orders up to ₹10,000. Zones come from PIN prefixes in `src/lib/pincode.js`: demo data, replace with your courier's serviceability API.
 - Not included yet: SMS, a database server. The JSON file store suits a demo or a single instance, not heavy traffic.
