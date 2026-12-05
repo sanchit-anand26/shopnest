@@ -157,3 +157,58 @@ test("admin status flow keeps stock in sync", async () => {
   const d = await call("PATCH", `/api/orders/${placed.id}/status`, { token: admin, body: { status: "Delivered" } });
   assert.ok(d.json.order.deliveredAt);
 });
+
+test("admin users list hides hashes and needs admin", async () => {
+  assert.equal((await call("GET", "/api/users", { token: user })).status, 403);
+  const r = await call("GET", "/api/users", { token: admin });
+  assert.ok(r.json.users.length >= 2);
+  assert.ok(!JSON.stringify(r.json).includes("passwordHash"));
+});
+
+test("coupon admin: create, validate, toggle, delete", async () => {
+  const body = { code: "mega20", type: "percent", value: 20, max: 400, min: 500 };
+  assert.equal((await call("POST", "/api/coupons", { token: user, body })).status, 403);
+  assert.equal((await call("POST", "/api/coupons", { token: admin, body: { ...body, value: 150 } })).status, 400);
+  assert.equal((await call("POST", "/api/coupons", { token: admin, body: { ...body, code: "a b" } })).status, 400);
+  const made = await call("POST", "/api/coupons", { token: admin, body });
+  assert.equal(made.status, 201);
+  assert.equal(made.json.coupon.code, "MEGA20");
+  assert.equal(made.json.coupon.label, "20% off, up to ₹400");
+  assert.equal((await call("POST", "/api/coupons", { token: admin, body })).status, 409);
+  assert.ok((await call("GET", "/api/coupons")).json.coupons.some((c) => c.code === "MEGA20"));
+  const order = { items: [{ id: 1, qty: 1 }], address, payment: "UPI", coupon: "MEGA20" };
+  const used = await call("POST", "/api/orders", { token: user, body: order });
+  assert.equal(used.json.order.discount, 400);
+  await call("PATCH", "/api/coupons/MEGA20/toggle", { token: admin });
+  assert.ok(!(await call("GET", "/api/coupons")).json.coupons.some((c) => c.code === "MEGA20"));
+  assert.equal((await call("POST", "/api/orders", { token: user, body: order })).status, 400);
+  assert.equal((await call("DELETE", "/api/coupons/MEGA20", { token: admin })).status, 200);
+  assert.equal((await call("DELETE", "/api/coupons/MEGA20", { token: admin })).status, 404);
+});
+
+test("returns: window, one request, admin approval restocks", async () => {
+  const placed = (await call("POST", "/api/orders", { token: user, body: { items: [{ id: 7, qty: 1 }], address, payment: "UPI" } })).json.order;
+  const ret = (reason) => call("POST", `/api/orders/${placed.id}/return`, { token: user, body: { reason } });
+  assert.equal((await ret("Damaged or defective")).status, 409); // not delivered yet
+  await call("PATCH", `/api/orders/${placed.id}/status`, { token: admin, body: { status: "Delivered" } });
+  assert.equal((await ret("because")).status, 400);
+  assert.equal((await ret("Wrong item received")).status, 200);
+  assert.equal((await ret("Wrong item received")).status, 409);
+  const s0 = await stockOf(7);
+  assert.equal((await call("PATCH", `/api/orders/${placed.id}/return`, { token: user, body: { decision: "Approved" } })).status, 403);
+  assert.equal((await call("PATCH", `/api/orders/${placed.id}/return`, { token: admin, body: { decision: "Maybe" } })).status, 400);
+  const ok = await call("PATCH", `/api/orders/${placed.id}/return`, { token: admin, body: { decision: "Approved" } });
+  assert.equal(ok.json.order.returnRequest.status, "Approved");
+  assert.equal(await stockOf(7), s0 + 1);
+  assert.equal((await call("PATCH", `/api/orders/${placed.id}/return`, { token: admin, body: { decision: "Approved" } })).status, 409);
+});
+
+test("return window closes after 7 days", async () => {
+  const placed = (await call("POST", "/api/orders", { token: user, body: { items: [{ id: 2, qty: 1 }], address, payment: "UPI" } })).json.order;
+  await call("PATCH", `/api/orders/${placed.id}/status`, { token: admin, body: { status: "Delivered" } });
+  const o = app.db.data.orders.find((x) => x.id === placed.id);
+  o.deliveredAt = new Date(Date.now() - 8 * 864e5).toISOString();
+  const r = await call("POST", `/api/orders/${placed.id}/return`, { token: user, body: { reason: "Wrong item received" } });
+  assert.equal(r.status, 409);
+  assert.match(r.json.error, /window/);
+});
