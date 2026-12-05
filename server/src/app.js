@@ -7,8 +7,9 @@ import { productRoutes } from "./routes/products.js";
 import { couponRoutes } from "./routes/coupons.js";
 import { orderRoutes } from "./routes/orders.js";
 import { userRoutes } from "./routes/users.js";
+import { paymentRoutes } from "./routes/payments.js";
 
-export async function createApp(config) {
+export async function createApp(config, { fetchImpl = globalThis.fetch } = {}) {
   const db = createDb(config.dataFile);
   await ensureSeed(db, config);
 
@@ -18,6 +19,7 @@ export async function createApp(config) {
   couponRoutes(router);
   orderRoutes(router);
   userRoutes(router);
+  paymentRoutes(router);
   router.get("/api/health", () => ({ ok: true }));
 
   const clientIp = (req) =>
@@ -34,7 +36,7 @@ export async function createApp(config) {
       const { route, params, pathMatched } = router.match(req.method, url.pathname);
       if (!route) throw new HttpError(pathMatched ? 405 : 404, pathMatched ? "Method not allowed." : "Not found.");
 
-      const ctx = { req, res, params, query: Object.fromEntries(url.searchParams), body: {}, ip: clientIp(req), user: null, config, db };
+      const ctx = { req, res, params, query: Object.fromEntries(url.searchParams), body: {}, ip: clientIp(req), user: null, config, db, fetch: fetchImpl };
       const guards = route.handlers.slice(0, -1);
       const final = route.handlers.at(-1);
       for (const g of guards) await g(ctx);
