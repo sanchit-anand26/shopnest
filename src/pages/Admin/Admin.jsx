@@ -4,6 +4,7 @@ import ProductsPanel from "./ProductsPanel.jsx";
 import OrdersPanel from "./OrdersPanel.jsx";
 import CustomersPanel from "./CustomersPanel.jsx";
 import CouponsPanel from "./CouponsPanel.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const tabs = [
   ["Overview", Overview],
@@ -14,6 +15,7 @@ const tabs = [
 ];
 
 export default function Admin() {
+  useDocumentTitle("Admin dashboard");
   const [tab, setTab] = useState("Overview");
   const Panel = tabs.find(([n]) => n === tab)[1];
 
