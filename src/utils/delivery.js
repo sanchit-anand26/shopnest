@@ -20,3 +20,13 @@ export function estimateRange(option, from = new Date()) {
   };
   return `${fmt(add(option.minDays))} – ${fmt(add(option.maxDays))}`;
 }
+
+// Label and arrival estimate for a saved order. Orders placed through the API
+// only store the delivery id, so the rest is rebuilt from the order date.
+export function deliveryInfo(order) {
+  const d = order.delivery;
+  if (!d) return null;
+  if (d.label && d.estimate) return { label: d.label, estimate: d.estimate };
+  const option = deliveryOptions.find((o) => o.id === d.id);
+  return option ? { label: option.label, estimate: estimateRange(option, new Date(order.date)) } : null;
+}
