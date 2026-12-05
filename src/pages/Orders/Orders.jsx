@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import OrderTimeline from "../../components/OrderTimeline/OrderTimeline.jsx";
 import { formatPrice } from "../../utils/format.js";
+import { downloadInvoice } from "../../utils/invoice.js";
+import { RETURN_DAYS, canReturn, returnReasons } from "../../utils/returns.js";
 
 export const statusColor = {
   Placed: "bg-blue-100 text-blue-700",
@@ -16,7 +19,9 @@ export const statusColor = {
 };
 
 export default function Orders() {
-  const { orders, updateStatus } = useOrders();
+  const { orders, updateStatus, requestReturn } = useOrders();
+  const [returning, setReturning] = useState(null);
+  const [reason, setReason] = useState(returnReasons[0]);
   const { restockItems } = useProducts();
   const { user } = useAuth();
   const location = useLocation();
@@ -56,8 +61,28 @@ export default function Orders() {
                   <li key={i.id}>{i.emoji} {i.name} × {i.qty} — {formatPrice(i.price * i.qty)}</li>
                 ))}
               </ul>
+              {o.returnRequest && (
+                <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-700">
+                  Return {o.returnRequest.status.toLowerCase()} · {o.returnRequest.reason}
+                </p>
+              )}
+              {returning === o.id && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                  <select value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Return reason" className="rounded-xl border border-slate-300 px-3 py-2">
+                    {returnReasons.map((r) => <option key={r}>{r}</option>)}
+                  </select>
+                  <button onClick={() => { requestReturn(o.id, reason); setReturning(null); }} className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white">Submit return</button>
+                  <button onClick={() => setReturning(null)} className="text-slate-500 hover:underline">Cancel</button>
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between border-t pt-3">
                 <span className="font-bold">{formatPrice(o.total)}</span>
+                <span className="flex items-center gap-4 text-sm">
+                  <button onClick={() => downloadInvoice(o)} className="text-indigo-600 hover:underline">Download invoice</button>
+                  {canReturn(o) && returning !== o.id && (
+                    <button onClick={() => setReturning(o.id)} className="text-amber-600 hover:underline" title={`Within ${RETURN_DAYS} days of delivery`}>Return items</button>
+                  )}
+                </span>
                 {["Placed", "Confirmed"].includes(o.status) && (
                   <button onClick={() => { updateStatus(o.id, "Cancelled"); restockItems(o.items); }} className="text-sm text-rose-500 hover:underline">
                     Cancel order
