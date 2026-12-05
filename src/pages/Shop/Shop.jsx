@@ -13,8 +13,10 @@ import useLocalStorage from "../../hooks/useLocalStorage.js";
 import useSimulatedLoading from "../../hooks/useSimulatedLoading.js";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { categories } from "../../data/products.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Shop() {
+  useDocumentTitle("Shop");
   const { products, search, setSearch } = useProducts();
   const [params, setParams] = useSearchParams();
   const loading = useSimulatedLoading();
