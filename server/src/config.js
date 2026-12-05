@@ -51,6 +51,7 @@ export function loadConfig(env = process.env) {
     // Used to build links in emails, e.g. password reset.
     frontendUrl: (env.FRONTEND_URL || (env.CORS_ORIGINS || "http://localhost:5173").split(",")[0].trim()).replace(/\/$/, ""),
     resetTokenMinutes: 30,
+    accessLog: production && env.ACCESS_LOG !== "false",
     logEmails: !production && env.NODE_ENV !== "test",
     paymentExpiryMinutes: Number(env.PAYMENT_EXPIRY_MINUTES) || 30,
   };
