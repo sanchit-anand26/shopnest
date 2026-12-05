@@ -8,6 +8,7 @@ import { checkPincode } from "../lib/pincode.js";
 import { razorpayEnabled } from "../lib/razorpay.js";
 import { addEvent, expirePendingPayments, restock } from "../lib/orderState.js";
 import { refundIfPaid } from "./payments.js";
+import { NOTIFY_STATUSES, notifyOrder } from "../lib/notify.js";
 import { requireAdmin, requireAuth } from "./auth.js";
 
 export const STATUSES = ["Placed", "Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered", "Cancelled"];
@@ -82,6 +83,8 @@ export function orderRoutes(router) {
     addEvent(order, "Placed");
     ctx.db.data.orders.unshift(order);
     ctx.db.save();
+    // Online orders get their confirmation once the payment succeeds.
+    if (order.paymentStatus !== "Pending") notifyOrder(ctx, "orderPlaced", order);
     return created({ order });
   });
 
@@ -107,6 +110,7 @@ export function orderRoutes(router) {
     restock(ctx.db, o.items);
     addEvent(o, "Cancelled", "Cancelled by customer");
     ctx.db.save();
+    notifyOrder(ctx, "statusUpdate", o);
     await refundIfPaid(ctx, o); // state is already saved; the refund result is recorded afterwards
     return { order: o };
   });
@@ -131,6 +135,7 @@ export function orderRoutes(router) {
     o.returnRequest.status = decision;
     addEvent(o, o.status, `Return ${decision.toLowerCase()}`);
     ctx.db.save();
+    notifyOrder(ctx, "returnDecision", o);
     if (decision === "Approved") await refundIfPaid(ctx, o);
     return { order: o };
   });
@@ -151,6 +156,7 @@ export function orderRoutes(router) {
     if (status === "Delivered") o.deliveredAt = new Date().toISOString();
     if (changed) addEvent(o, status);
     ctx.db.save();
+    if (changed && NOTIFY_STATUSES.includes(status)) notifyOrder(ctx, "statusUpdate", o);
     if (status === "Cancelled") await refundIfPaid(ctx, o);
     return { order: o };
   });
@@ -164,6 +170,7 @@ export function orderRoutes(router) {
     o.shipment = { courier, trackingId: trackingId.trim().toUpperCase(), addedAt: new Date().toISOString() };
     addEvent(o, o.status, `Tracking added: ${courier} ${o.shipment.trackingId}`);
     ctx.db.save();
+    notifyOrder(ctx, "trackingAdded", o);
     return { order: o };
   });
 }
