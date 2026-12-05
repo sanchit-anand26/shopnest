@@ -14,7 +14,9 @@ A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, R
 
 **Cart and checkout**
 - Cart with stock-aware quantities, free-shipping progress bar, coupons and save for later
-- Four-step checkout: address book, delivery (standard / express), payment, review
+- Four-step checkout: address book, PIN-code based delivery options (standard / express), Cash on Delivery rules, payment, review
+- PIN code check on every product page; courier and tracking ID with shipment history on orders
+- Razorpay online payments when the API server has keys (see `server/README.md`)
 - Orders with status timeline, cancellation, return requests (7 days) and invoice download
 
 **Accounts**
