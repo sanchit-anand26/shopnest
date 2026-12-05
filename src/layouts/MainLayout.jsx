@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Footer from "../components/Footer/Footer.jsx";
@@ -10,7 +11,9 @@ export default function MainLayout() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
-        <Outlet />
+        <Suspense fallback={<p className="py-20 text-center text-slate-500" role="status">Loading...</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <BackToTop />
