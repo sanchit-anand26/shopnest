@@ -64,3 +64,17 @@ describe("delivery", () => {
     expect(estimateRange(deliveryOptions[0], new Date("2026-11-30T00:00:00")).includes("–")).toBe(true);
   });
 });
+
+describe("deliveryInfo", () => {
+  it("uses saved label and estimate when present", async () => {
+    const { deliveryInfo } = await import("../utils/delivery.js");
+    expect(deliveryInfo({ delivery: { label: "Standard delivery", estimate: "Fri – Tue" } }).estimate).toBe("Fri – Tue");
+  });
+  it("rebuilds them from the delivery id for API orders", async () => {
+    const { deliveryInfo } = await import("../utils/delivery.js");
+    const info = deliveryInfo({ date: "2026-11-30T00:00:00", delivery: { id: "express", fee: 99 } });
+    expect(info.label).toBe("Express delivery");
+    expect(info.estimate.includes("–")).toBe(true);
+    expect(deliveryInfo({})).toBe(null);
+  });
+});
