@@ -10,9 +10,9 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const res = login(form);
+    const res = await login(form);
     if (!res.ok) return setError(res.error);
     navigate(location.state?.from || "/", { replace: true });
   };
