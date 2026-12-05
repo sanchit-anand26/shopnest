@@ -11,6 +11,7 @@ import PinCheck from "../../components/PinCheck/PinCheck.jsx";
 import ZoomImage from "../../components/ZoomImage/ZoomImage.jsx";
 import ReviewSection from "../../components/ReviewSection/ReviewSection.jsx";
 import RecentlyViewed from "../../components/RecentlyViewed/RecentlyViewed.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 import useRecentlyViewed from "../../hooks/useRecentlyViewed.js";
 import { discountPercent, formatPrice } from "../../utils/format.js";
 import { stockLabel, stockOf } from "../../utils/stock.js";
@@ -25,6 +26,7 @@ export default function Product() {
   const [added, setAdded] = useState(false);
 
   const product = getProduct(id);
+  useDocumentTitle(product ? product.name : "Product not found");
   const { track } = useRecentlyViewed();
 
   // Remember this product, and start the quantity back at 1 for each product.
