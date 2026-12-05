@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
+import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
 
 export default function Signup() {
   const { signup } = useAuth();
@@ -26,8 +28,9 @@ export default function Signup() {
           onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} />
         <input type="email" required placeholder="Email" value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })} className={field} />
-        <input type="password" required placeholder="Password (min 6 characters)" value={form.password}
+        <PasswordInput required placeholder="Password (min 6 characters)" value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })} className={field} />
+        <PasswordStrength password={form.password} />
         {error && <p className="text-sm text-rose-500">{error}</p>}
         <button className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700">Sign up</button>
       </form>
