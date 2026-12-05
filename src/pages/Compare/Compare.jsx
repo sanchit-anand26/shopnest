@@ -8,6 +8,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import { discountPercent, formatPrice } from "../../utils/format.js";
 import { stockLabel, stockOf } from "../../utils/stock.js";
 import { brandOf } from "../../utils/brand.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 // best: "min" or "max" highlights the winning numeric value (omit for text rows).
 const rows = [
@@ -22,6 +23,7 @@ const rows = [
 ];
 
 export default function Compare() {
+  useDocumentTitle("Compare products");
   const { ids, remove, clear } = useCompare();
   const { products } = useProducts();
   const { addToCart } = useCart();
