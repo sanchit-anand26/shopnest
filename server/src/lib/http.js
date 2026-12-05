@@ -44,7 +44,9 @@ export async function readJson(req, limit = 1_000_000) {
   }
   if (size === 0) return {};
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    const text = Buffer.concat(chunks).toString("utf8");
+    req.rawBody = text; // kept for webhook signature checks
+    return JSON.parse(text);
   } catch {
     throw new HttpError(400, "Request body must be valid JSON.");
   }
