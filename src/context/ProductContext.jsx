@@ -36,6 +36,9 @@ export function ProductProvider({ children }) {
       })
     );
 
+  const updateProduct = (id, data) =>
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...data } : p)));
+
   const deleteProduct = (id) => setProducts((prev) => prev.filter((p) => p.id !== id));
 
   const value = useMemo(
@@ -46,6 +49,7 @@ export function ProductProvider({ children }) {
       setSearch,
       getProduct,
       addProduct,
+      updateProduct,
       deleteProduct,
       reduceStock,
       restockItems,
