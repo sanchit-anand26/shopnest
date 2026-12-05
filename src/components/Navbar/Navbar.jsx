@@ -4,6 +4,7 @@ import { useCart } from "../../context/CartContext.jsx";
 import { useWishlist } from "../../context/WishlistContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
+import MobileMenu from "../MobileMenu/MobileMenu.jsx";
 import SearchBar from "../SearchBar/SearchBar.jsx";
 
 export default function Navbar() {
@@ -15,6 +16,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+        <MobileMenu />
         <Link to="/" className="text-2xl font-extrabold text-indigo-600">
           Shop<span className="text-slate-800">Nest</span>
         </Link>
