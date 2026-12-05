@@ -5,6 +5,8 @@ import { useProducts } from "../../context/ProductContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import OrderTimeline from "../../components/OrderTimeline/OrderTimeline.jsx";
 import { formatPrice } from "../../utils/format.js";
+import { deliveryInfo } from "../../utils/delivery.js";
+import { useToast } from "../../context/ToastContext.jsx";
 import { downloadInvoice } from "../../utils/invoice.js";
 import { RETURN_DAYS, canReturn, returnReasons } from "../../utils/returns.js";
 
@@ -20,6 +22,7 @@ export const statusColor = {
 
 export default function Orders() {
   const { orders, updateStatus, requestReturn } = useOrders();
+  const { showToast } = useToast();
   const [returning, setReturning] = useState(null);
   const [reason, setReason] = useState(returnReasons[0]);
   const { restockItems } = useProducts();
@@ -51,9 +54,9 @@ export default function Orders() {
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor[o.status]}`}>{o.status}</span>
               </div>
               <OrderTimeline status={o.status} />
-              {o.delivery && o.status !== "Delivered" && o.status !== "Cancelled" && (
+              {deliveryInfo(o) && o.status !== "Delivered" && o.status !== "Cancelled" && (
                 <p className="mt-3 text-sm text-slate-600">
-                  {o.delivery.label}: arrives <b>{o.delivery.estimate}</b>
+                  {deliveryInfo(o).label}: arrives <b>{deliveryInfo(o).estimate}</b>
                 </p>
               )}
               <ul className="mt-3 space-y-1 text-sm">
@@ -71,7 +74,7 @@ export default function Orders() {
                   <select value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Return reason" className="rounded-xl border border-slate-300 px-3 py-2">
                     {returnReasons.map((r) => <option key={r}>{r}</option>)}
                   </select>
-                  <button onClick={() => { requestReturn(o.id, reason); setReturning(null); }} className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white">Submit return</button>
+                  <button onClick={async () => { const r = await requestReturn(o.id, reason); if (r?.ok === false) showToast(r.error, "error"); else setReturning(null); }} className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white">Submit return</button>
                   <button onClick={() => setReturning(null)} className="text-slate-500 hover:underline">Cancel</button>
                 </div>
               )}
@@ -84,7 +87,7 @@ export default function Orders() {
                   )}
                 </span>
                 {["Placed", "Confirmed"].includes(o.status) && (
-                  <button onClick={() => { updateStatus(o.id, "Cancelled"); restockItems(o.items); }} className="text-sm text-rose-500 hover:underline">
+                  <button onClick={async () => { const r = await updateStatus(o.id, "Cancelled"); if (r?.ok === false) return showToast(r.error, "error"); restockItems(o.items); }} className="text-sm text-rose-500 hover:underline">
                     Cancel order
                   </button>
                 )}
