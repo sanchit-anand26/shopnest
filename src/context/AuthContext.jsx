@@ -30,6 +30,17 @@ export function AuthProvider({ children }) {
 
   const logout = () => setUser(null);
 
+  // Demo-only: a real app would verify a code sent by email before calling this.
+  const accountExists = (email) => users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+
+  const resetPassword = (email, password) => {
+    if (!accountExists(email)) return { ok: false, error: "No account found with that email." };
+    setUsers((prev) =>
+      prev.map((u) => (u.email.toLowerCase() === email.trim().toLowerCase() ? { ...u, password } : u))
+    );
+    return { ok: true };
+  };
+
   const updateProfile = (name) => {
     setUsers((prev) => prev.map((u) => (u.email === user.email ? { ...u, name } : u)));
     setUser((prev) => ({ ...prev, name }));
@@ -41,7 +52,7 @@ export function AuthProvider({ children }) {
       isAdmin: user?.role === "admin",
       // Public customer info only: never expose passwords.
       users: users.map(({ name, email, role }) => ({ name, email, role })),
-      signup, login, logout, updateProfile,
+      signup, login, logout, updateProfile, accountExists, resetPassword,
     }),
     [user, users]
   );
