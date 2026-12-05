@@ -25,9 +25,26 @@ export function OrderProvider({ children }) {
   };
 
   const updateStatus = (id, status) =>
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === id ? { ...o, status, ...(status === "Delivered" ? { deliveredAt: new Date().toISOString() } : {}) } : o
+      )
+    );
 
-  const value = useMemo(() => ({ orders, placeOrder, updateStatus }), [orders]);
+  const requestReturn = (id, reason) =>
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === id ? { ...o, returnRequest: { reason, date: new Date().toISOString(), status: "Requested" } } : o
+      )
+    );
+
+  // decision: "Approved" | "Rejected"
+  const resolveReturn = (id, decision) =>
+    setOrders((prev) =>
+      prev.map((o) => (o.id === id && o.returnRequest ? { ...o, returnRequest: { ...o.returnRequest, status: decision } } : o))
+    );
+
+  const value = useMemo(() => ({ orders, placeOrder, updateStatus, requestReturn, resolveReturn }), [orders]);
   return <OrderContext.Provider value={value}>{children}</OrderContext.Provider>;
 }
 
