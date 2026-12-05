@@ -23,10 +23,20 @@ export default function Assistant() {
   const [messages, setMessages] = useState([WELCOME]);
   const [input, setInput] = useState("");
   const endRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages, open]);
+
+  // Focus the message box when opened; Escape closes the chat.
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const send = (text) => {
     const q = text.trim();
@@ -96,7 +106,7 @@ export default function Assistant() {
         ))}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-center gap-2 p-3">
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about products, orders..." aria-label="Message"
+        <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about products, orders..." aria-label="Message"
           className="w-full rounded-full border border-slate-300 px-4 py-2 text-sm outline-none focus:border-indigo-500" />
         <button aria-label="Send" className="rounded-full bg-indigo-600 p-2.5 text-white hover:bg-indigo-700"><FiSend /></button>
       </form>
