@@ -6,6 +6,8 @@ export const authApi = {
   login: (email, password) => api("/api/auth/login", { method: "POST", body: { email, password } }),
   signup: (name, email, password) => api("/api/auth/signup", { method: "POST", body: { name, email, password } }),
   me: () => api("/api/auth/me"),
+  forgot: (email) => api("/api/auth/forgot", { method: "POST", body: { email } }),
+  reset: (email, token, password) => api("/api/auth/reset", { method: "POST", body: { email, token, password } }),
 };
 
 export const usersApi = { list: () => api("/api/users").then((r) => r.users) };
