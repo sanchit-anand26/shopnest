@@ -3,10 +3,12 @@ import { FiMail, FiPhone, FiClock } from "react-icons/fi";
 import InfoPage from "../../components/InfoPage/InfoPage.jsx";
 import useLocalStorage from "../../hooks/useLocalStorage.js";
 import { useToast } from "../../context/ToastContext.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const empty = { name: "", email: "", message: "" };
 
 export default function Contact() {
+  useDocumentTitle("Contact us");
   const [, setMessages] = useLocalStorage("shopnest_messages", []);
   const { showToast } = useToast();
   const [form, setForm] = useState(empty);
