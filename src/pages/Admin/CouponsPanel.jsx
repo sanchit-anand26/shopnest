@@ -17,10 +17,10 @@ export default function CouponsPanel() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const field = "rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500";
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const value = form.type === "shipping" ? 0 : Number(form.value);
-    const res = addCoupon({
+    const res = await addCoupon({
       code: form.code,
       type: form.type,
       value,
