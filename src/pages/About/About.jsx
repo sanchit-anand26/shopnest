@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import InfoPage from "../../components/InfoPage/InfoPage.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const values = [
   { emoji: "🚚", title: "Fast delivery", text: "Free shipping on orders of ₹999 and above." },
@@ -9,6 +10,7 @@ const values = [
 ];
 
 export default function About() {
+  useDocumentTitle("About us");
   return (
     <InfoPage title="About ShopNest" intro="Everyday essentials, delivered with care.">
       <p className="text-slate-600">
