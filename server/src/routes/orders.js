@@ -3,6 +3,7 @@ import { HttpError, created } from "../lib/http.js";
 import { calcOrderTotal, findUsableCoupon } from "../lib/pricing.js";
 import { checkAddress } from "../lib/validate.js";
 import { rateLimit } from "../lib/rateLimit.js";
+import { RETURN_REASONS, returnDeadline } from "../lib/returns.js";
 import { requireAdmin, requireAuth } from "./auth.js";
 
 export const STATUSES = ["Placed", "Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered", "Cancelled"];
@@ -92,6 +93,28 @@ export function orderRoutes(router) {
     if (!["Placed", "Confirmed"].includes(o.status)) throw new HttpError(409, "This order can no longer be cancelled.");
     o.status = "Cancelled";
     restock(ctx.db, o.items);
+    ctx.db.save();
+    return { order: o };
+  });
+
+  router.post("/api/orders/:id/return", requireAuth, (ctx) => {
+    const o = findOrder(ctx);
+    if (o.status !== "Delivered") throw new HttpError(409, "Only delivered orders can be returned.");
+    if (o.returnRequest) throw new HttpError(409, "A return was already requested for this order.");
+    if (new Date() > returnDeadline(o)) throw new HttpError(409, "The return window for this order has closed.");
+    if (!RETURN_REASONS.includes(ctx.body.reason)) throw new HttpError(400, "Choose a valid return reason.");
+    o.returnRequest = { reason: ctx.body.reason, date: new Date().toISOString(), status: "Requested" };
+    ctx.db.save();
+    return { order: o };
+  });
+
+  router.patch("/api/orders/:id/return", requireAdmin, (ctx) => {
+    const o = findOrder(ctx);
+    const { decision } = ctx.body;
+    if (!["Approved", "Rejected"].includes(decision)) throw new HttpError(400, "Decision must be Approved or Rejected.");
+    if (o.returnRequest?.status !== "Requested") throw new HttpError(409, "There is no pending return for this order.");
+    if (decision === "Approved") restock(ctx.db, o.items);
+    o.returnRequest.status = decision;
     ctx.db.save();
     return { order: o };
   });
