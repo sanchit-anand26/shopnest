@@ -4,8 +4,10 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import AddressBook from "../../components/AddressBook/AddressBook.jsx";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useWishlist } from "../../context/WishlistContext.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Profile() {
+  useDocumentTitle("My profile");
   const { user, isAdmin, logout, updateProfile } = useAuth();
   const { orders } = useOrders();
   const { ids } = useWishlist();
