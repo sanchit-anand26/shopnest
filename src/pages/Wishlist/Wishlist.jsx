@@ -5,8 +5,10 @@ import { useCart } from "../../context/CartContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { stockOf } from "../../utils/stock.js";
 import { useWishlist } from "../../context/WishlistContext.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Wishlist() {
+  useDocumentTitle("Wishlist");
   const { products } = useProducts();
   const { ids, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
