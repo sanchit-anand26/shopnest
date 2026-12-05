@@ -32,5 +32,13 @@ export function loadConfig(env = process.env) {
     adminPassword: production ? need("ADMIN_PASSWORD") : env.ADMIN_PASSWORD || "admin123",
     dataFile: env.DATA_FILE === "memory" ? null : env.DATA_FILE || path.join(root, "data", "db.json"),
     trustProxy: env.TRUST_PROXY === "true",
+    // Online payments are enabled only when both Razorpay keys are set.
+    razorpay: {
+      keyId: env.RAZORPAY_KEY_ID || "",
+      keySecret: env.RAZORPAY_KEY_SECRET || "",
+      webhookSecret: env.RAZORPAY_WEBHOOK_SECRET || "",
+      baseUrl: env.RAZORPAY_BASE_URL || "https://api.razorpay.com/v1",
+    },
+    paymentExpiryMinutes: Number(env.PAYMENT_EXPIRY_MINUTES) || 30,
   };
 }
