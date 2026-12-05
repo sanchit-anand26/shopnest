@@ -28,6 +28,7 @@ export default function Checkout() {
   const [deliveryId, setDeliveryId] = useState("standard");
   const [payment, setPayment] = useState("Cash on Delivery");
   const [error, setError] = useState("");
+  const [placing, setPlacing] = useState(false);
 
   if (items.length === 0) {
     return (
@@ -62,7 +63,7 @@ export default function Checkout() {
     setError("");
   };
 
-  const place = () => {
+  const place = async () => {
     const short = items.find((i) => {
       const p = products.find((x) => x.id === i.id);
       return p && i.qty > stockOf(p);
@@ -70,19 +71,26 @@ export default function Checkout() {
     if (short) return setError(`Not enough stock for ${short.name}. Please update your cart.`);
 
     const { name, phone, line, city, pin } = selected;
-    const order = placeOrder({
-      userEmail: user.email,
-      items,
-      total: grand,
-      coupon: coupon?.code,
-      discount,
-      address: { name, phone, line, city, pin },
-      payment,
-      delivery: { id: option.id, label: option.label, fee: charge, estimate: estimateRange(option) },
-    });
-    reduceStock(items);
-    clearCart();
-    navigate("/orders", { state: { placed: order.id } });
+    setPlacing(true);
+    try {
+      const order = await placeOrder({
+        userEmail: user.email,
+        items,
+        total: grand,
+        coupon: coupon?.code,
+        discount,
+        address: { name, phone, line, city, pin },
+        payment,
+        delivery: { id: option.id, label: option.label, fee: charge, estimate: estimateRange(option) },
+      });
+      reduceStock(items);
+      clearCart();
+      navigate("/orders", { state: { placed: order.id } });
+    } catch (e) {
+      // e.g. the server says an item just sold out
+      setError(e.message);
+      setPlacing(false);
+    }
   };
 
   const card = "rounded-2xl border border-slate-200 bg-white p-6";
@@ -184,8 +192,8 @@ export default function Checkout() {
               {step < 3 ? (
                 <button onClick={next} className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700">Continue</button>
               ) : (
-                <button onClick={place} className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700">
-                  Place order · {formatPrice(grand)}
+                <button onClick={place} disabled={placing} className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+                  {placing ? "Placing order..." : `Place order · ${formatPrice(grand)}`}
                 </button>
               )}
             </div>
