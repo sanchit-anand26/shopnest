@@ -1,5 +1,6 @@
 import { ProductProvider } from "./context/ProductContext.jsx";
 import { CouponProvider } from "./context/CouponContext.jsx";
+import { SavedProvider } from "./context/SavedContext.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
 import { WishlistProvider } from "./context/WishlistContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
@@ -18,6 +19,7 @@ export default function App() {
       <AuthProvider>
         <ProductProvider>
           <CouponProvider>
+          <SavedProvider>
           <CartProvider>
             <WishlistProvider>
               <OrderProvider>
@@ -31,6 +33,7 @@ export default function App() {
               </OrderProvider>
             </WishlistProvider>
           </CartProvider>
+          </SavedProvider>
           </CouponProvider>
         </ProductProvider>
       </AuthProvider>
