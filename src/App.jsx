@@ -3,6 +3,8 @@ import { CartProvider } from "./context/CartContext.jsx";
 import { WishlistProvider } from "./context/WishlistContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { OrderProvider } from "./context/OrderContext.jsx";
+import { ReviewProvider } from "./context/ReviewContext.jsx";
+import { AddressProvider } from "./context/AddressContext.jsx";
 import { CompareProvider } from "./context/CompareContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { ToastProvider } from "./context/ToastContext.jsx";
@@ -17,9 +19,13 @@ export default function App() {
           <CartProvider>
             <WishlistProvider>
               <OrderProvider>
-                <CompareProvider>
-                  <AppRoutes />
-                </CompareProvider>
+                <AddressProvider>
+                  <ReviewProvider>
+                    <CompareProvider>
+                      <AppRoutes />
+                    </CompareProvider>
+                  </ReviewProvider>
+                </AddressProvider>
               </OrderProvider>
             </WishlistProvider>
           </CartProvider>
