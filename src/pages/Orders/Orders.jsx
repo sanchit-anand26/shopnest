@@ -5,6 +5,9 @@ import { useProducts } from "../../context/ProductContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import OrderTimeline from "../../components/OrderTimeline/OrderTimeline.jsx";
 import { formatPrice } from "../../utils/format.js";
+import ShipmentTracker from "../../components/ShipmentTracker/ShipmentTracker.jsx";
+import { apiEnabled } from "../../api/client.js";
+import { paymentLabel } from "../../utils/shipment.js";
 import { deliveryInfo } from "../../utils/delivery.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import { downloadInvoice } from "../../utils/invoice.js";
@@ -21,7 +24,8 @@ export const statusColor = {
 };
 
 export default function Orders() {
-  const { orders, updateStatus, requestReturn } = useOrders();
+  const { orders, updateStatus, requestReturn, pay } = useOrders();
+  const [paying, setPaying] = useState(null);
   const { showToast } = useToast();
   const [returning, setReturning] = useState(null);
   const [reason, setReason] = useState(returnReasons[0]);
@@ -36,6 +40,9 @@ export default function Orders() {
         <div className="mb-4 rounded-xl bg-emerald-50 p-4 text-emerald-700">
           🎉 Order <b>{location.state.placed}</b> placed successfully!
         </div>
+      )}
+      {location.state?.payNote && (
+        <div className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-700">{location.state.payNote}</div>
       )}
       <h1 className="mb-4 text-2xl font-bold">My orders</h1>
       {mine.length === 0 ? (
@@ -57,6 +64,29 @@ export default function Orders() {
               {deliveryInfo(o) && o.status !== "Delivered" && o.status !== "Cancelled" && (
                 <p className="mt-3 text-sm text-slate-600">
                   {deliveryInfo(o).label}: arrives <b>{deliveryInfo(o).estimate}</b>
+                </p>
+              )}
+              <ShipmentTracker order={o} />
+              <p className="mt-3 text-sm text-slate-600">
+                Payment: {o.payment}{paymentLabel(o) ? ` · ${paymentLabel(o)}` : ""}
+                {apiEnabled && o.paymentStatus === "Pending" && o.status !== "Cancelled" && (
+                  <button
+                    disabled={paying === o.id}
+                    onClick={async () => {
+                      setPaying(o.id);
+                      const r = await pay(o);
+                      setPaying(null);
+                      showToast(r.ok ? "Payment received" : r.error, r.ok ? "success" : "error");
+                    }}
+                    className="ml-3 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white disabled:opacity-60"
+                  >
+                    {paying === o.id ? "Opening..." : "Pay now"}
+                  </button>
+                )}
+              </p>
+              {o.refund && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {o.refund.status === "Failed" ? "Your refund needs manual processing. Support will contact you." : "Refund initiated to your original payment method."}
                 </p>
               )}
               <ul className="mt-3 space-y-1 text-sm">
