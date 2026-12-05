@@ -1,0 +1,13 @@
+{
+  "name": "shopnest-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ShopNest API: zero-dependency Node server (auth, products, orders)",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  }
+}

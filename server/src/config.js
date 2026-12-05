@@ -1,0 +1,36 @@
+import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// Minimal .env loader (no dependency). Real environment variables win.
+const envFile = path.join(root, ".env");
+if (existsSync(envFile)) {
+  for (const line of readFileSync(envFile, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/i);
+    if (m && !line.trim().startsWith("#") && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+}
+
+export function loadConfig(env = process.env) {
+  const production = env.NODE_ENV === "production";
+  const need = (name) => {
+    if (!env[name]) throw new Error(`${name} must be set when NODE_ENV=production`);
+    return env[name];
+  };
+  return {
+    root,
+    production,
+    port: Number(env.PORT) || 4000,
+    // Dev fallback is random per start, so dev tokens simply expire on restart.
+    jwtSecret: production ? need("JWT_SECRET") : env.JWT_SECRET || randomBytes(32).toString("hex"),
+    tokenTtlSeconds: 60 * 60 * 24 * 7,
+    corsOrigins: (env.CORS_ORIGINS || "http://localhost:5173,http://localhost:5174").split(",").map((s) => s.trim()).filter(Boolean),
+    adminEmail: (env.ADMIN_EMAIL || "admin@shopnest.com").toLowerCase(),
+    adminPassword: production ? need("ADMIN_PASSWORD") : env.ADMIN_PASSWORD || "admin123",
+    dataFile: env.DATA_FILE === "memory" ? null : env.DATA_FILE || path.join(root, "data", "db.json"),
+    trustProxy: env.TRUST_PROXY === "true",
+  };
+}
