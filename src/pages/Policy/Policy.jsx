@@ -1,8 +1,10 @@
 import InfoPage from "../../components/InfoPage/InfoPage.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 import { policies } from "../../data/policies.js";
 
 export default function Policy({ slug }) {
   const policy = policies[slug];
+  useDocumentTitle(policy.title);
 
   return (
     <InfoPage title={policy.title} intro="Last updated: November 2026">
