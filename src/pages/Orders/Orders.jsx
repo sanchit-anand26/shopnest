@@ -12,6 +12,7 @@ import { deliveryInfo } from "../../utils/delivery.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import { downloadInvoice } from "../../utils/invoice.js";
 import { RETURN_DAYS, canReturn, returnReasons } from "../../utils/returns.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export const statusColor = {
   Placed: "bg-blue-100 text-blue-700",
@@ -24,6 +25,7 @@ export const statusColor = {
 };
 
 export default function Orders() {
+  useDocumentTitle("My orders");
   const { orders, updateStatus, requestReturn, pay } = useOrders();
   const [paying, setPaying] = useState(null);
   const { showToast } = useToast();
