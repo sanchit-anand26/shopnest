@@ -29,9 +29,17 @@ export async function createApp(config, { fetchImpl = globalThis.fetch } = {}) {
 
   const server = http.createServer(async (req, res) => {
     const origin = req.headers.origin;
+    // HTTPS-only for six months once the site is live (hosts terminate TLS in front of this server).
+    const secure = config.production ? { "Strict-Transport-Security": "max-age=15552000" } : {};
     const cors = origin && config.corsOrigins.includes(origin)
-      ? { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS" }
-      : {};
+      ? { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", ...secure }
+      : { ...secure };
+    const started = Date.now();
+    if (config.accessLog) {
+      // Path only (no query string, no headers), so tokens never reach the logs.
+      const path = String(req.url).split("?")[0];
+      res.on("finish", () => console.log(`${req.method} ${path} ${res.statusCode} ${Date.now() - started}ms`));
+    }
     try {
       if (req.method === "OPTIONS") return send(res, 204, undefined, cors);
       const url = new URL(req.url, "http://localhost");
