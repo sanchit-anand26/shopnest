@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
 import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Signup() {
+  useDocumentTitle("Create account");
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -12,7 +14,7 @@ export default function Signup() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (form.password.length < 6) return setError("Password must be at least 6 characters.");
+    if (form.password.length < 8) return setError("Password must be at least 8 characters.");
     const res = await signup(form);
     if (!res.ok) return setError(res.error);
     navigate("/", { replace: true });
@@ -28,7 +30,7 @@ export default function Signup() {
           onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} />
         <input type="email" required placeholder="Email" value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })} className={field} />
-        <PasswordInput required placeholder="Password (min 6 characters)" value={form.password}
+        <PasswordInput required placeholder="Password (min 8 characters)" value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })} className={field} />
         <PasswordStrength password={form.password} />
         {error && <p className="text-sm text-rose-500">{error}</p>}
