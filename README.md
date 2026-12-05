@@ -42,6 +42,9 @@ A zero-dependency API lives in [`server/`](server/README.md) (auth, products, or
 - With the API: start it (`cd server && npm start`), then set `VITE_API_URL=http://localhost:4000` in a `.env` file (see `.env.example`) and restart `npm run dev`. Login, products, orders, returns, coupons and customers then come from the server, which also enforces stock, prices and admin access.
 - Still browser-only in both modes: wishlist, cart, reviews, addresses, compare. Password reset needs a real email service and is disabled with the API.
 
+## Deploy
+See [DEPLOY.md](DEPLOY.md): Vercel for the frontend, Render for the API (`vercel.json`, `render.yaml` and a GitHub Actions workflow are included).
+
 ## Tests
 ```bash
 npm test
