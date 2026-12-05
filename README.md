@@ -20,7 +20,7 @@ A responsive e-commerce front end built with **React 19, Vite, Tailwind CSS 4, R
 - Orders with status timeline, cancellation, return requests (7 days) and invoice download
 
 **Accounts**
-- Signup / login with password strength meter, forgot-password flow, protected routes
+- Signup / login with password strength meter, forgot-password flow (emailed reset link with the server), protected routes
 - Profile editing and saved addresses
 
 **Admin dashboard** (`admin@shopnest.com` / `admin123`)
@@ -40,7 +40,7 @@ A zero-dependency API lives in [`server/`](server/README.md) (auth, products, or
 
 - Default: the storefront runs fully in the browser with localStorage.
 - With the API: start it (`cd server && npm start`), then set `VITE_API_URL=http://localhost:4000` in a `.env` file (see `.env.example`) and restart `npm run dev`. Login, products, orders, returns, coupons and customers then come from the server, which also enforces stock, prices and admin access.
-- Still browser-only in both modes: wishlist, cart, reviews, addresses, compare. Password reset needs a real email service and is disabled with the API.
+- Still browser-only in both modes: wishlist, cart, reviews, addresses, compare. Order and password-reset emails are sent by the server when an email provider is configured.
 
 ## Deploy
 See [DEPLOY.md](DEPLOY.md): Vercel for the frontend, Render for the API (`vercel.json`, `render.yaml` and a GitHub Actions workflow are included).
