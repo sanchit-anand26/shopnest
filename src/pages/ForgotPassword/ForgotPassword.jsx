@@ -6,6 +6,7 @@ import { apiEnabled, attempt } from "../../api/client.js";
 import { authApi } from "../../api/services.js";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
 import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 const input = "w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500";
@@ -38,6 +39,7 @@ function EmailLinkForm() {
 
 // Browser-only mode: two steps, confirm the email (a code is "sent" on screen), then choose a new password.
 export default function ForgotPassword() {
+  useDocumentTitle("Reset your password");
   const { accountExists, resetPassword } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -59,7 +61,7 @@ export default function ForgotPassword() {
   const reset = (e) => {
     e.preventDefault();
     if (code.trim() !== sent) return setError("That code is not correct.");
-    if (password.length < 6) return setError("Use at least 6 characters.");
+    if (password.length < 8) return setError("Use at least 8 characters.");
     const res = resetPassword(email, password);
     if (!res.ok) return setError(res.error);
     showToast("Password updated. Please log in.", "success");
