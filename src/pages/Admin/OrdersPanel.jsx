@@ -2,11 +2,13 @@ import { useToast } from "../../context/ToastContext.jsx";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { statusColor } from "../Orders/Orders.jsx";
+import TrackingForm from "./TrackingForm.jsx";
+import { paymentLabel } from "../../utils/shipment.js";
 import { formatPrice } from "../../utils/format.js";
 import { downloadCsv, ordersToCsv } from "../../utils/csv.js";
 
 export default function OrdersPanel() {
-  const { orders, updateStatus, resolveReturn } = useOrders();
+  const { orders, updateStatus, resolveReturn, setShipment } = useOrders();
   const { reduceStock, restockItems } = useProducts();
   const { showToast } = useToast();
   const report = (r) => r?.ok === false && showToast(r.error, "error");
@@ -48,6 +50,11 @@ export default function OrdersPanel() {
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor[o.status]}`}>
                   {Object.keys(statusColor).map((s) => <option key={s}>{s}</option>)}
                 </select>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                <span>{o.payment}{paymentLabel(o) ? ` · ${paymentLabel(o)}` : ""}</span>
+                {o.refund && <span className={o.refund.status === "Failed" ? "text-rose-500" : "text-emerald-600"}>Refund {o.refund.status.toLowerCase()}{o.refund.status === "Failed" ? ": refund manually in Razorpay" : ""}</span>}
+                <TrackingForm order={o} onSave={setShipment} />
               </div>
               {o.returnRequest && (
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
