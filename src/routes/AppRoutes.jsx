@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Home from "../pages/Home/Home.jsx";
@@ -6,20 +7,22 @@ import Product from "../pages/Product/Product.jsx";
 import Shop from "../pages/Shop/Shop.jsx";
 import Wishlist from "../pages/Wishlist/Wishlist.jsx";
 import Login from "../pages/Login/Login.jsx";
-import ForgotPassword from "../pages/ForgotPassword/ForgotPassword.jsx";
-import ResetPassword from "../pages/ResetPassword/ResetPassword.jsx";
 import Signup from "../pages/Signup/Signup.jsx";
-import Checkout from "../pages/Checkout/Checkout.jsx";
-import Orders from "../pages/Orders/Orders.jsx";
-import Profile from "../pages/Profile/Profile.jsx";
-import Admin from "../pages/Admin/Admin.jsx";
 import ProtectedRoute from "../components/ProtectedRoute.jsx";
 import NotFound from "../pages/NotFound/NotFound.jsx";
-import Compare from "../pages/Compare/Compare.jsx";
-import About from "../pages/About/About.jsx";
-import Contact from "../pages/Contact/Contact.jsx";
-import FAQ from "../pages/FAQ/FAQ.jsx";
-import Policy from "../pages/Policy/Policy.jsx";
+
+// Rarely visited or heavy pages load on demand, so the first page view downloads less code.
+const ForgotPassword = lazy(() => import("../pages/ForgotPassword/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("../pages/ResetPassword/ResetPassword.jsx"));
+const Checkout = lazy(() => import("../pages/Checkout/Checkout.jsx"));
+const Orders = lazy(() => import("../pages/Orders/Orders.jsx"));
+const Profile = lazy(() => import("../pages/Profile/Profile.jsx"));
+const Admin = lazy(() => import("../pages/Admin/Admin.jsx"));
+const Compare = lazy(() => import("../pages/Compare/Compare.jsx"));
+const About = lazy(() => import("../pages/About/About.jsx"));
+const Contact = lazy(() => import("../pages/Contact/Contact.jsx"));
+const FAQ = lazy(() => import("../pages/FAQ/FAQ.jsx"));
+const Policy = lazy(() => import("../pages/Policy/Policy.jsx"));
 
 export default function AppRoutes() {
   return (
