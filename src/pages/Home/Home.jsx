@@ -5,8 +5,10 @@ import FeaturedProducts from "../../components/FeaturedProducts/FeaturedProducts
 import RecentlyViewed from "../../components/RecentlyViewed/RecentlyViewed.jsx";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { bestSellers, newArrivals, trending } from "../../utils/productLists.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Home() {
+  useDocumentTitle();
   const { products } = useProducts();
 
   return (
