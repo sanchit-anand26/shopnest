@@ -2,14 +2,41 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
-import { apiEnabled } from "../../api/client.js";
+import { apiEnabled, attempt } from "../../api/client.js";
+import { authApi } from "../../api/services.js";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
 import PasswordStrength from "../../components/PasswordStrength/PasswordStrength.jsx";
 
 const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 const input = "w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500";
 
-// Two steps: confirm the email (a code is "sent"), then choose a new password.
+// With the server: ask for an emailed reset link. The answer is the same whether or not the email has an account.
+function EmailLinkForm() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    const r = await attempt(() => authApi.forgot(email));
+    setBusy(false);
+    if (r.ok) { setError(""); setMessage(r.data.message); } else setError(r.error);
+  };
+
+  if (message) return <p className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">{message} The link works once and expires in 30 minutes.</p>;
+  return (
+    <form onSubmit={submit} className="mt-6 space-y-4">
+      <p className="text-sm text-slate-500">Enter your account email and we will send a link to choose a new password.</p>
+      <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+      {error && <p className="text-sm text-rose-500">{error}</p>}
+      <button disabled={busy} className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? "Sending..." : "Send reset link"}</button>
+    </form>
+  );
+}
+
+// Browser-only mode: two steps, confirm the email (a code is "sent" on screen), then choose a new password.
 export default function ForgotPassword() {
   const { accountExists, resetPassword } = useAuth();
   const { showToast } = useToast();
@@ -43,9 +70,7 @@ export default function ForgotPassword() {
     <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8">
       <h1 className="text-2xl font-bold">Reset your password</h1>
       {apiEnabled ? (
-        <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-700">
-          Password reset by email is not available yet. Please contact support to reset your password.
-        </p>
+        <EmailLinkForm />
       ) : step === 1 ? (
         <form onSubmit={sendCode} className="mt-6 space-y-4">
           <p className="text-sm text-slate-500">Enter your account email and we will send a reset code.</p>
