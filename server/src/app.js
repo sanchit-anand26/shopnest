@@ -7,10 +7,12 @@ import { productRoutes } from "./routes/products.js";
 import { couponRoutes } from "./routes/coupons.js";
 import { orderRoutes } from "./routes/orders.js";
 import { userRoutes } from "./routes/users.js";
+import { createMailer } from "./lib/mailer.js";
 import { paymentRoutes } from "./routes/payments.js";
 
 export async function createApp(config, { fetchImpl = globalThis.fetch } = {}) {
   const db = createDb(config.dataFile);
+  const mailer = createMailer(config, fetchImpl);
   await ensureSeed(db, config);
 
   const router = createRouter();
@@ -36,7 +38,7 @@ export async function createApp(config, { fetchImpl = globalThis.fetch } = {}) {
       const { route, params, pathMatched } = router.match(req.method, url.pathname);
       if (!route) throw new HttpError(pathMatched ? 405 : 404, pathMatched ? "Method not allowed." : "Not found.");
 
-      const ctx = { req, res, params, query: Object.fromEntries(url.searchParams), body: {}, ip: clientIp(req), user: null, config, db, fetch: fetchImpl };
+      const ctx = { req, res, params, query: Object.fromEntries(url.searchParams), body: {}, ip: clientIp(req), user: null, config, db, fetch: fetchImpl, mailer };
       const guards = route.handlers.slice(0, -1);
       const final = route.handlers.at(-1);
       for (const g of guards) await g(ctx);
@@ -52,5 +54,5 @@ export async function createApp(config, { fetchImpl = globalThis.fetch } = {}) {
       return send(res, 500, { error: "Something went wrong." }, cors);
     }
   });
-  return { server, db };
+  return { server, db, mailer };
 }
