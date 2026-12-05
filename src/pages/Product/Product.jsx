@@ -7,6 +7,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import ProductCard from "../../components/ProductCard/ProductCard.jsx";
 import Badges from "../../components/Badges/Badges.jsx";
 import Breadcrumb from "../../components/Breadcrumb/Breadcrumb.jsx";
+import PinCheck from "../../components/PinCheck/PinCheck.jsx";
 import ZoomImage from "../../components/ZoomImage/ZoomImage.jsx";
 import ReviewSection from "../../components/ReviewSection/ReviewSection.jsx";
 import RecentlyViewed from "../../components/RecentlyViewed/RecentlyViewed.jsx";
@@ -92,6 +93,7 @@ export default function Product() {
           </div>
           <p className={`mt-3 text-sm font-semibold ${stock.tone}`}>{stock.text}</p>
           <p className="mt-3 text-slate-600">{product.description}</p>
+          <PinCheck />
 
           <div className="mt-6 inline-flex items-center rounded-full border border-slate-300">
             <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3" aria-label="Decrease"><FiMinus /></button>
