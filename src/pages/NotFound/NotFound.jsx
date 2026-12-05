@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function NotFound() {
+  useDocumentTitle("Page not found");
   return (
     <div className="py-20 text-center">
       <p className="text-8xl font-extrabold text-indigo-600">404</p>
