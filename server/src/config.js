@@ -20,6 +20,10 @@ export function loadConfig(env = process.env) {
     if (!env[name]) throw new Error(`${name} must be set when NODE_ENV=production`);
     return env[name];
   };
+  if (production) {
+    if (need("JWT_SECRET").length < 32) throw new Error("JWT_SECRET must be at least 32 characters in production");
+    if (need("ADMIN_PASSWORD").length < 8) throw new Error("ADMIN_PASSWORD must be at least 8 characters in production");
+  }
   return {
     root,
     production,
