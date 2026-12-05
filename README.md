@@ -33,7 +33,11 @@ npm run dev
 ```
 
 ## Backend (optional)
-A zero-dependency API lives in [`server/`](server/README.md) (auth, products, orders, coupons). The storefront still runs on localStorage; wiring it to the API is the next step.
+A zero-dependency API lives in [`server/`](server/README.md) (auth, products, orders, returns, coupons).
+
+- Default: the storefront runs fully in the browser with localStorage.
+- With the API: start it (`cd server && npm start`), then set `VITE_API_URL=http://localhost:4000` in a `.env` file (see `.env.example`) and restart `npm run dev`. Login, products, orders, returns, coupons and customers then come from the server, which also enforces stock, prices and admin access.
+- Still browser-only in both modes: wishlist, cart, reviews, addresses, compare. Password reset needs a real email service and is disabled with the API.
 
 ## Tests
 ```bash
