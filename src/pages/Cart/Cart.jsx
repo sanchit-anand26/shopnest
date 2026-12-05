@@ -6,8 +6,10 @@ import SavedForLater from "../../components/SavedForLater/SavedForLater.jsx";
 import { useSaved } from "../../context/SavedContext.jsx";
 import CouponBox from "../../components/CouponBox/CouponBox.jsx";
 import { formatPrice } from "../../utils/format.js";
+import useDocumentTitle from "../../hooks/useDocumentTitle.js";
 
 export default function Cart() {
+  useDocumentTitle("Your cart");
   const {
     items, total, count, coupon, discount, shipping, payable,
     maxFor, changeQty, removeFromCart, clearCart, applyCoupon, removeCoupon,
