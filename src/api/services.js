@@ -34,7 +34,14 @@ export const ordersApi = {
   cancel: (id) => api(`/api/orders/${enc(id)}/cancel`, { method: "POST", body: {} }).then((r) => r.order),
   setStatus: (id, status) => api(`/api/orders/${enc(id)}/status`, { method: "PATCH", body: { status } }).then((r) => r.order),
   requestReturn: (id, reason) => api(`/api/orders/${enc(id)}/return`, { method: "POST", body: { reason } }).then((r) => r.order),
+  setShipment: (id, shipment) => api(`/api/orders/${enc(id)}/shipment`, { method: "PATCH", body: shipment }).then((r) => r.order),
   resolveReturn: (id, decision) => api(`/api/orders/${enc(id)}/return`, { method: "PATCH", body: { decision } }).then((r) => r.order),
+};
+
+export const paymentsApi = {
+  config: () => api("/api/payments/config"),
+  create: (orderId) => api(`/api/orders/${enc(orderId)}/pay`, { method: "POST", body: {} }),
+  verify: (orderId, result) => api(`/api/orders/${enc(orderId)}/pay/verify`, { method: "POST", body: result }),
 };
 
 export const couponsApi = {
