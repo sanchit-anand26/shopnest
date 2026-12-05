@@ -10,10 +10,10 @@ export default function Signup() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (form.password.length < 6) return setError("Password must be at least 6 characters.");
-    const res = signup(form);
+    const res = await signup(form);
     if (!res.ok) return setError(res.error);
     navigate("/", { replace: true });
   };
