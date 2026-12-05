@@ -16,10 +16,10 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const field = "rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500";
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const price = Number(form.price);
-    onSubmit({
+    const result = await onSubmit({
       ...form,
       name: form.name.trim(),
       price,
@@ -27,7 +27,7 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
       stock: Math.max(0, Number(form.stock) || 0),
       brand: form.brand.trim() || "ShopNest",
     });
-    if (!product) setForm(empty);
+    if (!product && result?.ok !== false) setForm(empty);
   };
 
   return (
