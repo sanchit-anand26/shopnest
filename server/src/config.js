@@ -43,6 +43,15 @@ export function loadConfig(env = process.env) {
       webhookSecret: env.RAZORPAY_WEBHOOK_SECRET || "",
       baseUrl: env.RAZORPAY_BASE_URL || "https://api.razorpay.com/v1",
     },
+    email: {
+      provider: env.EMAIL_PROVIDER || "", // "resend" to send real email; empty = log only
+      apiKey: env.RESEND_API_KEY || "",
+      from: env.EMAIL_FROM || "ShopNest <onboarding@resend.dev>",
+    },
+    // Used to build links in emails, e.g. password reset.
+    frontendUrl: (env.FRONTEND_URL || (env.CORS_ORIGINS || "http://localhost:5173").split(",")[0].trim()).replace(/\/$/, ""),
+    resetTokenMinutes: 30,
+    logEmails: !production && env.NODE_ENV !== "test",
     paymentExpiryMinutes: Number(env.PAYMENT_EXPIRY_MINUTES) || 30,
   };
 }
