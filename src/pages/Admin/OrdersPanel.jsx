@@ -5,7 +5,7 @@ import { formatPrice } from "../../utils/format.js";
 import { downloadCsv, ordersToCsv } from "../../utils/csv.js";
 
 export default function OrdersPanel() {
-  const { orders, updateStatus } = useOrders();
+  const { orders, updateStatus, resolveReturn } = useOrders();
   const { reduceStock, restockItems } = useProducts();
 
   // Keeps stock in sync when an order moves into or out of Cancelled.
@@ -13,6 +13,12 @@ export default function OrdersPanel() {
     if (status === "Cancelled" && o.status !== "Cancelled") restockItems(o.items);
     if (o.status === "Cancelled" && status !== "Cancelled") reduceStock(o.items);
     updateStatus(o.id, status);
+  };
+
+  // Approving a return puts the items back in stock.
+  const decide = (o, decision) => {
+    if (decision === "Approved") restockItems(o.items);
+    resolveReturn(o.id, decision);
   };
 
   return (
@@ -30,12 +36,25 @@ export default function OrdersPanel() {
       {orders.length === 0 ? <p className="text-sm text-slate-500">No orders yet.</p> : (
         <div className="divide-y">
           {orders.map((o) => (
-            <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-              <span>{o.id} · {o.userEmail} · {formatPrice(o.total)}</span>
-              <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor[o.status]}`}>
-                {Object.keys(statusColor).map((s) => <option key={s}>{s}</option>)}
-              </select>
+            <div key={o.id} className="py-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{o.id} · {o.userEmail} · {formatPrice(o.total)}</span>
+                <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor[o.status]}`}>
+                  {Object.keys(statusColor).map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+              {o.returnRequest && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                  <span>Return {o.returnRequest.status.toLowerCase()}: {o.returnRequest.reason}</span>
+                  {o.returnRequest.status === "Requested" && (
+                    <span className="flex gap-3 font-semibold">
+                      <button onClick={() => decide(o, "Approved")} className="text-emerald-600 hover:underline">Approve</button>
+                      <button onClick={() => decide(o, "Rejected")} className="text-rose-500 hover:underline">Reject</button>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
