@@ -4,6 +4,8 @@ import { apiEnabled, attempt } from "../api/client.js";
 import { ordersApi } from "../api/services.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useProducts } from "./ProductContext.jsx";
+import { payOrder } from "../api/payment.js";
+import { withEvent } from "../utils/shipment.js";
 
 const OrderContext = createContext(null);
 
@@ -49,9 +51,11 @@ export function OrderProvider({ children }) {
       discount,
       address,
       payment,
+      paymentStatus: payment === "Cash on Delivery" ? "COD" : "Demo",
       delivery,
       status: "Placed",
       date: new Date().toISOString(),
+      events: [{ status: "Placed", date: new Date().toISOString() }],
     };
     setLocalOrders((prev) => [order, ...prev]);
     return order;
@@ -63,11 +67,31 @@ export function OrderProvider({ children }) {
       return applyApi(() => (user?.role === "admin" ? ordersApi.setStatus(id, status) : ordersApi.cancel(id)));
     }
     setLocalOrders((prev) =>
-      prev.map((o) =>
-        o.id === id ? { ...o, status, ...(status === "Delivered" ? { deliveredAt: new Date().toISOString() } : {}) } : o
-      )
+      prev.map((o) => {
+        if (o.id !== id) return o;
+        const next = { ...o, status, ...(status === "Delivered" ? { deliveredAt: new Date().toISOString() } : {}) };
+        return o.status === status ? next : withEvent(next, status);
+      })
     );
     return { ok: true };
+  };
+
+  // Admin: attach courier and tracking ID to an order.
+  const setShipment = async (id, shipment) => {
+    if (apiEnabled) return applyApi(() => ordersApi.setShipment(id, shipment));
+    const clean = { ...shipment, trackingId: shipment.trackingId.trim().toUpperCase(), addedAt: new Date().toISOString() };
+    setLocalOrders((prev) =>
+      prev.map((o) => (o.id === id ? withEvent({ ...o, shipment: clean }, o.status, `Tracking added: ${clean.courier} ${clean.trackingId}`) : o))
+    );
+    return { ok: true };
+  };
+
+  // API mode: pay for an order that is awaiting online payment, then reload orders from the server.
+  const pay = async (order) => {
+    const r = await payOrder(order, user);
+    const fresh = await attempt(ordersApi.list);
+    if (fresh.ok) setApiOrders(fresh.data);
+    return r;
   };
 
   const requestReturn = async (id, reason) => {
@@ -89,7 +113,7 @@ export function OrderProvider({ children }) {
     return { ok: true };
   };
 
-  const value = useMemo(() => ({ orders, placeOrder, updateStatus, requestReturn, resolveReturn }), [orders, user?.role]);
+  const value = useMemo(() => ({ orders, placeOrder, updateStatus, setShipment, pay, requestReturn, resolveReturn }), [orders, user?.role]);
   return <OrderContext.Provider value={value}>{children}</OrderContext.Provider>;
 }
 
