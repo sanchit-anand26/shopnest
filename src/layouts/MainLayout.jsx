@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar.jsx";
 import Footer from "../components/Footer/Footer.jsx";
 import BackToTop from "../components/BackToTop/BackToTop.jsx";
+import Assistant from "../components/Assistant/Assistant.jsx";
 import CompareBar from "../components/CompareBar/CompareBar.jsx";
 
 export default function MainLayout() {
@@ -14,6 +15,7 @@ export default function MainLayout() {
       <Footer />
       <BackToTop />
       <CompareBar />
+      <Assistant />
     </div>
   );
 }
