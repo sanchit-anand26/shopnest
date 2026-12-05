@@ -6,6 +6,7 @@ import { authRoutes } from "./routes/auth.js";
 import { productRoutes } from "./routes/products.js";
 import { couponRoutes } from "./routes/coupons.js";
 import { orderRoutes } from "./routes/orders.js";
+import { userRoutes } from "./routes/users.js";
 
 export async function createApp(config) {
   const db = createDb(config.dataFile);
@@ -16,6 +17,7 @@ export async function createApp(config) {
   productRoutes(router);
   couponRoutes(router);
   orderRoutes(router);
+  userRoutes(router);
   router.get("/api/health", () => ({ ok: true }));
 
   const clientIp = (req) =>
