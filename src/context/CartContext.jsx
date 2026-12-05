@@ -3,6 +3,7 @@ import useLocalStorage from "../hooks/useLocalStorage.js";
 import { useProducts } from "./ProductContext.jsx";
 import { stockOf } from "../utils/stock.js";
 import { validateCoupon } from "../utils/coupons.js";
+import { useCoupons } from "./CouponContext.jsx";
 import { calcTotals } from "../utils/pricing.js";
 
 const CartContext = createContext(null);
@@ -11,6 +12,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useLocalStorage("shopnest_cart", []);
   const [couponCode, setCouponCode] = useLocalStorage("shopnest_coupon", null);
   const { products } = useProducts();
+  const { coupons } = useCoupons();
 
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
 
@@ -51,7 +53,7 @@ export function CartProvider({ children }) {
 
   // Returns { ok, coupon } or { ok: false, error }.
   const applyCoupon = (code) => {
-    const res = validateCoupon(code, subtotal);
+    const res = validateCoupon(code, subtotal, coupons);
     if (res.ok) setCouponCode(res.coupon.code);
     return res;
   };
@@ -61,7 +63,7 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const count = items.reduce((s, i) => s + i.qty, 0);
     // A saved coupon stops applying if the cart no longer meets its minimum.
-    const check = couponCode ? validateCoupon(couponCode, subtotal) : null;
+    const check = couponCode ? validateCoupon(couponCode, subtotal, coupons) : null;
     const coupon = check?.ok ? check.coupon : null;
     return {
       items,
@@ -77,7 +79,7 @@ export function CartProvider({ children }) {
       applyCoupon,
       removeCoupon,
     };
-  }, [items, products, couponCode]);
+  }, [items, products, couponCode, coupons]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
