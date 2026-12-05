@@ -7,7 +7,9 @@ import { useProducts } from "../../context/ProductContext.jsx";
 import { useAddresses } from "../../context/AddressContext.jsx";
 import Stepper from "../../components/Stepper/Stepper.jsx";
 import AddressForm from "../../components/AddressForm/AddressForm.jsx";
-import { deliveryFee, deliveryOptions, estimateRange } from "../../utils/delivery.js";
+import { codBlockReason, deliveryFee, estimateRange, optionsForZone } from "../../utils/delivery.js";
+import { checkPincode } from "../../utils/pincode.js";
+import { apiEnabled } from "../../api/client.js";
 import { stockOf } from "../../utils/stock.js";
 import { formatPrice } from "../../utils/format.js";
 
@@ -17,7 +19,7 @@ const payments = ["Cash on Delivery", "UPI", "Card"];
 export default function Checkout() {
   const { items, coupon, subtotal, discount, shipping, clearCart } = useCart();
   const { user } = useAuth();
-  const { placeOrder } = useOrders();
+  const { placeOrder, pay } = useOrders();
   const { products, reduceStock } = useProducts();
   const { addresses, addAddress } = useAddresses();
   const navigate = useNavigate();
@@ -42,12 +44,18 @@ export default function Checkout() {
   const selected =
     addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.isDefault) ?? addresses[0];
   const showForm = addresses.length === 0 || addingNew;
-  const option = deliveryOptions.find((o) => o.id === deliveryId);
+  const area = selected ? checkPincode(selected.pin) : null;
+  const options = optionsForZone(area?.zone);
+  // Fall back to standard if the chosen option is not available in this zone.
+  const option = options.find((o) => o.id === deliveryId && o.available) ?? options[0];
   const charge = deliveryFee(option, shipping);
   const grand = subtotal - discount + charge;
+  const codReason = codBlockReason(area, grand);
+  const method = payment === "Cash on Delivery" && codReason ? "UPI" : payment;
 
   const next = () => {
     if (step === 0 && !selected) return setError("Please add or select a delivery address.");
+    if (step === 0 && area && !area.serviceable) return setError(area.error || "Please choose another address.");
     setError("");
     setStep((s) => s + 1);
   };
@@ -71,6 +79,7 @@ export default function Checkout() {
     if (short) return setError(`Not enough stock for ${short.name}. Please update your cart.`);
 
     const { name, phone, line, city, pin } = selected;
+    if (area && !area.serviceable) return setError(area.error);
     setPlacing(true);
     try {
       const order = await placeOrder({
@@ -80,12 +89,18 @@ export default function Checkout() {
         coupon: coupon?.code,
         discount,
         address: { name, phone, line, city, pin },
-        payment,
-        delivery: { id: option.id, label: option.label, fee: charge, estimate: estimateRange(option) },
+        payment: method,
+        delivery: { id: option.id, label: option.label, fee: charge, estimate: estimateRange(option), zone: area?.zone, minDays: option.minDays, maxDays: option.maxDays },
       });
       reduceStock(items);
       clearCart();
-      navigate("/orders", { state: { placed: order.id } });
+      // With the server and a gateway, online orders are saved as unpaid: open the payment window now.
+      let payNote;
+      if (apiEnabled && order.paymentStatus === "Pending") {
+        const r = await pay(order);
+        if (!r.ok) payNote = r.cancelled ? "Payment not completed. Your order is held for 30 minutes: use Pay now below to finish." : `Payment problem: ${r.error} Use Pay now below to retry.`;
+      }
+      navigate("/orders", { state: { placed: order.id, payNote } });
     } catch (e) {
       // e.g. the server says an item just sold out
       setError(e.message);
@@ -136,12 +151,13 @@ export default function Checkout() {
           {step === 1 && (
             <section className={card}>
               <h2 className="mb-4 text-lg font-bold">Delivery method</h2>
-              {deliveryOptions.map((o) => (
-                <label key={o.id} className={choice(deliveryId === o.id)}>
-                  <input type="radio" name="delivery" checked={deliveryId === o.id} onChange={() => setDeliveryId(o.id)} className="mt-1 accent-indigo-600" />
+              {area?.label && <p className="mb-3 text-xs text-slate-500">Delivering to {selected.pin} ({area.label})</p>}
+              {options.map((o) => (
+                <label key={o.id} className={`${choice(option.id === o.id)} ${o.available ? "" : "cursor-not-allowed opacity-50"}`}>
+                  <input type="radio" name="delivery" disabled={!o.available} checked={option.id === o.id} onChange={() => setDeliveryId(o.id)} className="mt-1 accent-indigo-600" />
                   <span className="flex-1 text-sm">
                     <b>{o.label}</b> · <span className="text-slate-500">{o.note}</span>
-                    <br />Arrives {estimateRange(o)}
+                    <br />{o.available ? <>Arrives {estimateRange(o)}</> : o.reason}
                   </span>
                   <span className="text-sm font-semibold">
                     {deliveryFee(o, shipping) ? formatPrice(deliveryFee(o, shipping)) : "Free"}
@@ -154,13 +170,16 @@ export default function Checkout() {
           {step === 2 && (
             <section className={card}>
               <h2 className="mb-4 text-lg font-bold">Payment method</h2>
-              {payments.map((m) => (
-                <label key={m} className={choice(payment === m)}>
-                  <input type="radio" name="pay" checked={payment === m} onChange={() => setPayment(m)} className="mt-0.5 accent-indigo-600" />
-                  <span className="text-sm">{m}</span>
-                </label>
-              ))}
-              <p className="text-xs text-slate-400">Demo store. No real payment is processed.</p>
+              {payments.map((m) => {
+                const blocked = m === "Cash on Delivery" && codReason;
+                return (
+                  <label key={m} className={`${choice(method === m)} ${blocked ? "cursor-not-allowed opacity-50" : ""}`}>
+                    <input type="radio" name="pay" disabled={!!blocked} checked={method === m} onChange={() => setPayment(m)} className="mt-0.5 accent-indigo-600" />
+                    <span className="text-sm">{m}{blocked && <span className="ml-2 text-xs text-amber-600">{codReason}</span>}</span>
+                  </label>
+                );
+              })}
+              <p className="text-xs text-slate-400">{apiEnabled ? "UPI and Card open a secure payment window after you place the order (when the store has a payment gateway enabled)." : "Demo store. No real payment is processed."}</p>
             </section>
           )}
 
@@ -177,7 +196,7 @@ export default function Checkout() {
               </div>
               <div>
                 <p className="font-semibold">Payment <button onClick={() => setStep(2)} className="ml-2 text-xs font-medium text-indigo-600 hover:underline">Change</button></p>
-                <p className="text-slate-600">{payment}</p>
+                <p className="text-slate-600">{method}</p>
               </div>
             </section>
           )}
