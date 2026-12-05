@@ -6,6 +6,7 @@ import Product from "../pages/Product/Product.jsx";
 import Shop from "../pages/Shop/Shop.jsx";
 import Wishlist from "../pages/Wishlist/Wishlist.jsx";
 import Login from "../pages/Login/Login.jsx";
+import ForgotPassword from "../pages/ForgotPassword/ForgotPassword.jsx";
 import Signup from "../pages/Signup/Signup.jsx";
 import Checkout from "../pages/Checkout/Checkout.jsx";
 import Orders from "../pages/Orders/Orders.jsx";
@@ -28,6 +29,7 @@ export default function AppRoutes() {
         <Route path="/product/:id" element={<Product />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
