@@ -1,3 +1,4 @@
+import { useToast } from "../../context/ToastContext.jsx";
 import { useOrders } from "../../context/OrderContext.jsx";
 import { useProducts } from "../../context/ProductContext.jsx";
 import { statusColor } from "../Orders/Orders.jsx";
@@ -7,18 +8,22 @@ import { downloadCsv, ordersToCsv } from "../../utils/csv.js";
 export default function OrdersPanel() {
   const { orders, updateStatus, resolveReturn } = useOrders();
   const { reduceStock, restockItems } = useProducts();
+  const { showToast } = useToast();
+  const report = (r) => r?.ok === false && showToast(r.error, "error");
 
   // Keeps stock in sync when an order moves into or out of Cancelled.
-  const changeStatus = (o, status) => {
+  const changeStatus = async (o, status) => {
+    const r = await updateStatus(o.id, status);
+    if (r?.ok === false) return report(r);
     if (status === "Cancelled" && o.status !== "Cancelled") restockItems(o.items);
     if (o.status === "Cancelled" && status !== "Cancelled") reduceStock(o.items);
-    updateStatus(o.id, status);
   };
 
   // Approving a return puts the items back in stock.
-  const decide = (o, decision) => {
+  const decide = async (o, decision) => {
+    const r = await resolveReturn(o.id, decision);
+    if (r?.ok === false) return report(r);
     if (decision === "Approved") restockItems(o.items);
-    resolveReturn(o.id, decision);
   };
 
   return (
