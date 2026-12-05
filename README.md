@@ -32,6 +32,9 @@ npm install
 npm run dev
 ```
 
+## Backend (optional)
+A zero-dependency API lives in [`server/`](server/README.md) (auth, products, orders, coupons). The storefront still runs on localStorage; wiring it to the API is the next step.
+
 ## Tests
 ```bash
 npm test
